@@ -61,34 +61,60 @@
             </div>
         </div>
     </div>
-    <script>
-       
-        var Aplicacion= new function(){
-            this.nombre= document.getElementById("Nombre");
-            this.correo= document.getElementById("correo");
+       <script>
+        const url = "https://musical-dollop-96jv5x65rg79f7w7q-8000.app.github.dev/"
 
-            this.empleados= document.getElementById("empleados");
-            this.Leer= function(){
-                var datos="";
+        var Aplicacion = new function () {
+            this.nombre = document.getElementById("Nombre");
+            this.correo = document.getElementById("correo");
+
+            this.empleados = document.getElementById("empleados");
+            this.Leer = function () {
+                var datos = "";
 
                 fetch(url)
-                .then(r=>r.json())
-                .then((respuesta)=>{
-                     console.log(respuesta);
+                    .then(r => r.json())
+                    .then((respuesta) => {
+                        console.log(respuesta);
+                        if (respuesta[0].success !== 0) {
+                            respuesta.map(function (empleado) {
+                                datos += `<tr>
+                                    <td>${empleado.id}</td>
+                                    <td>${empleado.nombre}</td>
+                                    <td>${empleado.correo}</td>
+                                    <td>Editar | Borrar</td>
+                                </tr>`;
+                            });
+                        }
+                        this.empleados.innerHTML = datos;
+                    })
+                    .catch(console.log);
+            };
+
+            this.agregar = function () {
+                var datosEnviar = {
+                    nombre: this.nombre.value,
+                    correo: this.correo.value
+                };
+
+                fetch(url + "?insertar=1", {
+                    method: "POST",
+                    body: JSON.stringify(datosEnviar)
                 })
-                .catch(console.log);
-
-
-                datos="<tr><td>Ronald</td><td>Ronaldo</td><td>ronaldvasuqez@gmail.com</td><td>Editar | Borrar</td></tr>";
-                return this.empleados.innerHTML=datos;
+                    .then(r => r.json())
+                    .then((respuesta) => {
+                        console.log("Insertado:", respuesta);
+                        this.nombre.value = "";
+                        this.correo.value = "";
+                        this.Leer();
+                    })
+                    .catch(console.log);
             };
-            this.agregar=function(){
-                console.log(this.nombre.value);
-                console.log(this.correo.value);
-            };
-        }
+        };
+
         Aplicacion.Leer();
     </script>
+
 
 
 </body>
